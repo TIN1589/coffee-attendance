@@ -1,0 +1,145 @@
+import { useEffect, useState, useCallback } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import FullCalendar from '@fullcalendar/react';
+import dayGridPlugin from '@fullcalendar/daygrid';
+import interactionPlugin from '@fullcalendar/interaction';
+import { format } from 'date-fns';
+
+import { fetchMyShifts } from '../app/slices/shiftSlice';
+import ShiftModal from '../components/Calendar/ShiftModal';
+
+// Map shift status → background color for FullCalendar events
+const STATUS_COLORS = {
+  pending:  '#F97316',   // orange
+  approved: '#22C55E',   // green
+  rejected: '#EF4444',   // red
+};
+
+const SHIFT_TYPE_LABELS = {
+  morning:   'Ca sáng',
+  afternoon: 'Ca chiều',
+  evening:   'Ca tối',
+  off:       'Ngày nghỉ',
+};
+
+export default function MySchedule() {
+  const dispatch = useDispatch();
+  const { myShifts, isLoading } = useSelector((s) => s.shifts);
+
+  const [modalDate, setModalDate] = useState(null);
+
+  const today  = new Date();
+  const month  = today.getMonth() + 1;
+  const year   = today.getFullYear();
+
+  useEffect(() => {
+    dispatch(fetchMyShifts({ month, year }));
+  }, [dispatch, month, year]);
+
+  // Convert shifts to FullCalendar event objects
+  const events = myShifts.map((shift) => ({
+    id:              shift._id,
+    title:           SHIFT_TYPE_LABELS[shift.shiftType] || shift.shiftType,
+    date:            format(new Date(shift.date), 'yyyy-MM-dd'),
+    backgroundColor: STATUS_COLORS[shift.status] || '#6B7280',
+    borderColor:     STATUS_COLORS[shift.status] || '#6B7280',
+    extendedProps:   { status: shift.status, totalPay: shift.totalPay },
+  }));
+
+  // Called when employee clicks an empty day
+  const handleDateClick = useCallback(({ dateStr }) => {
+    // Prevent clicking past dates
+    const clicked = new Date(dateStr);
+    const todayStart = new Date();
+    todayStart.setHours(0, 0, 0, 0);
+    if (clicked < todayStart) return;
+
+    // Prevent clicking a day that already has a shift
+    const exists = myShifts.some(
+      (s) => format(new Date(s.date), 'yyyy-MM-dd') === dateStr
+    );
+    if (exists) return;
+
+    setModalDate(dateStr);
+  }, [myShifts]);
+
+  // Summary stats
+  const approved = myShifts.filter((s) => s.status === 'approved');
+  const totalPay = approved.reduce((sum, s) => sum + s.totalPay, 0);
+
+  return (
+    <div className="p-6 h-full flex flex-col">
+      {/* Page header */}
+      <div className="flex items-start justify-between mb-6">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-800">Lịch của tôi</h1>
+          <p className="text-sm text-gray-500 mt-1">
+            Click vào ngày trống để đăng ký ca làm việc
+          </p>
+        </div>
+        {/* Mini stats */}
+        <div className="flex gap-3">
+          {[
+            { label: 'Ca đã duyệt', value: approved.length, color: 'text-green-600' },
+            { label: 'Lương dự kiến', value: totalPay.toLocaleString('vi-VN') + ' ₫', color: 'text-blue-600' },
+          ].map((stat) => (
+            <div key={stat.label} className="bg-white border border-gray-200 rounded-xl px-4 py-3 text-center shadow-sm">
+              <p className={`text-lg font-bold ${stat.color}`}>{stat.value}</p>
+              <p className="text-xs text-gray-500 mt-0.5">{stat.label}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Legend */}
+      <div className="flex gap-4 mb-4">
+        {[
+          { color: '#F97316', label: 'Chờ duyệt' },
+          { color: '#22C55E', label: 'Đã duyệt' },
+          { color: '#EF4444', label: 'Từ chối' },
+        ].map(({ color, label }) => (
+          <div key={label} className="flex items-center gap-1.5">
+            <span className="w-3 h-3 rounded-full inline-block" style={{ background: color }} />
+            <span className="text-xs text-gray-600">{label}</span>
+          </div>
+        ))}
+      </div>
+
+      {/* Calendar */}
+      <div className="bg-white rounded-2xl shadow-sm border border-gray-200 flex-1 p-4 min-h-0">
+        {isLoading ? (
+          <div className="flex items-center justify-center h-full">
+            <p className="text-gray-400">Đang tải lịch...</p>
+          </div>
+        ) : (
+          <FullCalendar
+            plugins={[dayGridPlugin, interactionPlugin]}
+            initialView="dayGridMonth"
+            locale="vi"
+            events={events}
+            dateClick={handleDateClick}
+            height="100%"
+            headerToolbar={{
+              left:  'prev,next today',
+              center: 'title',
+              right: 'dayGridMonth,dayGridWeek',
+            }}
+            eventContent={(eventInfo) => (
+              <div className="px-1 py-0.5 truncate text-xs font-medium text-white">
+                {eventInfo.event.title}
+              </div>
+            )}
+          />
+        )}
+      </div>
+
+      {/* Shift registration modal */}
+      {modalDate && (
+        <ShiftModal
+          date={modalDate}
+          onClose={() => setModalDate(null)}
+        />
+      )}
+    </div>
+  );
+}

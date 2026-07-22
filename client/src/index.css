@@ -1,0 +1,23 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Inter', sans-serif;
+    @apply bg-gray-50 text-gray-900;
+  }
+}
+
+/* FullCalendar overrides to match our design system */
+.fc .fc-toolbar-title        { font-size: 1rem !important; font-weight: 700; color: #1E3A5F; }
+.fc .fc-button               { background: #1E3A5F !important; border-color: #1E3A5F !important; font-size: 0.75rem !important; }
+.fc .fc-button:hover         { background: #2E86AB !important; border-color: #2E86AB !important; }
+.fc .fc-button-active        { background: #2E86AB !important; }
+.fc .fc-day-today            { background: #EFF6FF !important; }
+.fc .fc-daygrid-day:hover    { background: #F8FAFC; cursor: pointer; }
+.fc .fc-event                { border-radius: 6px !important; font-size: 0.7rem; }
+.fc .fc-event-title          { font-weight: 600; }
