@@ -21,8 +21,11 @@ export default function ShiftModal({ date, onClose }) {
   const [note, setNote]         = useState('');
 
   const handleSubmit = async () => {
-    await dispatch(createShift({ date, shiftType: selected, note }));
-    onClose();
+    const result = await dispatch(createShift({ date, shiftType: selected, note }));
+    // Chỉ đóng modal khi tạo ca thành công
+    if (createShift.fulfilled.match(result)) {
+      onClose();
+    }
   };
 
   const displayDate = new Date(date).toLocaleDateString('vi-VN', {

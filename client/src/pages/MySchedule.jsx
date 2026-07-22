@@ -4,6 +4,7 @@ import FullCalendar from '@fullcalendar/react';
 import dayGridPlugin from '@fullcalendar/daygrid';
 import interactionPlugin from '@fullcalendar/interaction';
 import { format } from 'date-fns';
+import toast from 'react-hot-toast';
 
 import { fetchMyShifts } from '../app/slices/shiftSlice';
 import ShiftModal from '../components/Calendar/ShiftModal';
@@ -28,13 +29,27 @@ export default function MySchedule() {
 
   const [modalDate, setModalDate] = useState(null);
 
-  const today  = new Date();
-  const month  = today.getMonth() + 1;
-  const year   = today.getFullYear();
+  const today = new Date();
+  // Dùng state để theo dõi tháng/năm đang hiển thị trên calendar
+  const [currentMonth, setCurrentMonth] = useState(today.getMonth() + 1);
+  const [currentYear,  setCurrentYear]  = useState(today.getFullYear());
 
   useEffect(() => {
-    dispatch(fetchMyShifts({ month, year }));
-  }, [dispatch, month, year]);
+    dispatch(fetchMyShifts({ month: currentMonth, year: currentYear }));
+  }, [dispatch, currentMonth, currentYear]);
+
+  // Callback khi FullCalendar chuyển tháng (prev/next/today)
+  const handleDatesSet = useCallback((info) => {
+    // info.start là ngày đầu tháng đang hiển thị
+    // Lấy ngày giữa khoảng để xác định đúng tháng
+    const mid = new Date((info.start.getTime() + info.end.getTime()) / 2);
+    const m = mid.getMonth() + 1;
+    const y = mid.getFullYear();
+    if (m !== currentMonth || y !== currentYear) {
+      setCurrentMonth(m);
+      setCurrentYear(y);
+    }
+  }, [currentMonth, currentYear]);
 
   // Convert shifts to FullCalendar event objects
   const events = myShifts.map((shift) => ({
@@ -58,7 +73,10 @@ export default function MySchedule() {
     const exists = myShifts.some(
       (s) => format(new Date(s.date), 'yyyy-MM-dd') === dateStr
     );
-    if (exists) return;
+    if (exists) {
+      toast.info('Bạn đã đăng ký ca làm cho ngày này rồi');
+      return;
+    }
 
     setModalDate(dateStr);
   }, [myShifts]);
@@ -118,6 +136,7 @@ export default function MySchedule() {
             locale="vi"
             events={events}
             dateClick={handleDateClick}
+            datesSet={handleDatesSet}
             height="100%"
             headerToolbar={{
               left:  'prev,next today',

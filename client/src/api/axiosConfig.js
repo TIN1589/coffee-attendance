@@ -56,6 +56,15 @@ api.interceptors.response.use(
 
       try {
         const refreshToken = localStorage.getItem('refreshToken');
+
+        // Không có refresh token → logout ngay, không cần gọi API
+        if (!refreshToken) {
+          processQueue(new Error('No refresh token'), null);
+          localStorage.removeItem('accessToken');
+          window.location.href = '/login';
+          return Promise.reject(new Error('No refresh token'));
+        }
+
         const { data } = await axios.post('/api/auth/refresh', { refreshToken });
         const newToken = data.accessToken;
 

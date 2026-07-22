@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { useSelector } from 'react-redux';
 import api from '../api/axiosConfig';
 import { format } from 'date-fns';
@@ -108,15 +108,15 @@ function TeamPayroll({ month, year }) {
   const [loading,  setLoading]  = useState(false);
   const [generating, setGen]    = useState(false);
 
-  const fetchData = () => {
+  const fetchData = useCallback(() => {
     setLoading(true);
     api.get('/payroll/month', { params: { month, year } })
       .then(({ data }) => setPayrolls(data.payrolls || []))
       .catch(() => setPayrolls([]))
       .finally(() => setLoading(false));
-  };
+  }, [month, year]);
 
-  useEffect(fetchData, [month, year]);
+  useEffect(fetchData, [fetchData]);
 
   const handleGenerate = async () => {
     setGen(true);

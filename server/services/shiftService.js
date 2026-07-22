@@ -58,17 +58,25 @@ const createShift = async (employeeId, { date, shiftType, note }) => {
   const { hours, hourlyRate, totalPay } = calculateShiftPay(employee.position, shiftType);
 
   // Mongoose unique index (employeeId+date) will throw 11000 if duplicate
-  const shift = await Shift.create({
-    employeeId,
-    date: toDateOnly(date),
-    shiftType,
-    hours,
-    hourlyRate,
-    totalPay,
-    note: note || '',
-  });
-
-  return shift;
+  try {
+    const shift = await Shift.create({
+      employeeId,
+      date: toDateOnly(date),
+      shiftType,
+      hours,
+      hourlyRate,
+      totalPay,
+      note: note || '',
+    });
+    return shift;
+  } catch (err) {
+    if (err.code === 11000) {
+      const dupErr = new Error('Bạn đã đăng ký ca làm cho ngày này rồi. Mỗi ngày chỉ được đăng ký 1 ca.');
+      dupErr.statusCode = 409;
+      throw dupErr;
+    }
+    throw err;
+  }
 };
 
 /**

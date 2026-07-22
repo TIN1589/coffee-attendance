@@ -5,11 +5,23 @@
  * and reused across services without duplication.
  */
 
-// Rates config – admin can later move this to DB/env
+// Rates config — tách riêng 3 ca cho từng vị trí
 const RATES = {
-  phuc_vu:  { morning: { hours: 6, rate: 25000 }, default: { hours: 5, rate: 23000 } },
-  thu_ngan: { morning: { hours: 6, rate: 25000 }, default: { hours: 5, rate: 23000 } },
-  pha_che:  { morning: { hours: 6, rate: 30000 }, default: { hours: 5, rate: 28000 } },
+  phuc_vu: {
+    morning:   { hours: 6, rate: 25000 },
+    afternoon: { hours: 5, rate: 23000 },
+    evening:   { hours: 5, rate: 24000 },   // ca tối thưởng thêm 1k/h
+  },
+  thu_ngan: {
+    morning:   { hours: 6, rate: 25000 },
+    afternoon: { hours: 5, rate: 23000 },
+    evening:   { hours: 5, rate: 24000 },
+  },
+  pha_che: {
+    morning:   { hours: 6, rate: 30000 },
+    afternoon: { hours: 5, rate: 28000 },
+    evening:   { hours: 5, rate: 29000 },   // ca tối thưởng thêm 1k/h
+  },
 };
 
 /**
@@ -25,8 +37,10 @@ const calculateShiftPay = (position, shiftType) => {
   const positionRates = RATES[position];
   if (!positionRates) throw new Error(`Unknown position: ${position}`);
 
-  const { hours, rate: hourlyRate } =
-    shiftType === 'morning' ? positionRates.morning : positionRates.default;
+  const shiftRates = positionRates[shiftType];
+  if (!shiftRates) throw new Error(`Unknown shiftType: ${shiftType}`);
+
+  const { hours, rate: hourlyRate } = shiftRates;
 
   return { hours, hourlyRate, totalPay: hours * hourlyRate };
 };

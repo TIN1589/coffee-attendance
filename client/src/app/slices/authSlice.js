@@ -35,6 +35,7 @@ export const fetchMe = createAsyncThunk(
 const initialState = {
   user:      null,
   isLoading: false,
+  isFetchingMe: false,   // loading riêng cho fetchMe (page refresh)
   error:     null,
   // Derive isAuthenticated from token presence so page refresh works
   isAuthenticated: !!localStorage.getItem('accessToken'),
@@ -68,11 +69,16 @@ const authSlice = createSlice({
         state.error     = payload;
       })
       // Fetch me (on app load)
+      .addCase(fetchMe.pending, (state) => {
+        state.isFetchingMe = true;
+      })
       .addCase(fetchMe.fulfilled, (state, { payload }) => {
+        state.isFetchingMe    = false;
         state.user            = payload;
         state.isAuthenticated = true;
       })
       .addCase(fetchMe.rejected, (state) => {
+        state.isFetchingMe    = false;
         state.user            = null;
         state.isAuthenticated = false;
       });

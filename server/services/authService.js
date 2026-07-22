@@ -74,7 +74,9 @@ const refresh = async (refreshToken) => {
  * Get current user by id (for /me endpoint).
  */
 const getMe = async (userId) => {
-  const user = await User.findById(userId).lean();
+  const user = await User.findById(userId)
+    .select('-password -refreshToken')  // explicit — không bao giờ lộ sensitive fields
+    .lean();
   if (!user) {
     const err = new Error('User not found');
     err.statusCode = 404;
