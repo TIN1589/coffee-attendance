@@ -7,10 +7,17 @@ import toast from 'react-hot-toast';
  *   1. Attaching the access token to every request
  *   2. Auto-refreshing when the token expires (401 response)
  *   3. Showing toast errors for failed requests
+ *
+ * Bug #3 fix: withCredentials:true sends the httpOnly refreshToken cookie
+ * automatically on every request to the same origin (and cross-origin when
+ * the server sets sameSite:'none' + secure:true in production).
+ * JS never touches the refresh token — XSS can only steal the 15-min access
+ * token, not escalate to a 7-day persistent session.
  */
 const api = axios.create({
   baseURL: '/api',
   headers: { 'Content-Type': 'application/json' },
+  withCredentials: true,  // ← send httpOnly cookies on every request
 });
 
 // ── Request interceptor: attach JWT ──────────────────────
@@ -55,17 +62,14 @@ api.interceptors.response.use(
       isRefreshing = true;
 
       try {
-        const refreshToken = localStorage.getItem('refreshToken');
-
-        // Không có refresh token → logout ngay, không cần gọi API
-        if (!refreshToken) {
-          processQueue(new Error('No refresh token'), null);
-          localStorage.removeItem('accessToken');
-          window.location.href = '/login';
-          return Promise.reject(new Error('No refresh token'));
-        }
-
-        const { data } = await axios.post('/api/auth/refresh', { refreshToken });
+        // Bug #3 fix: no refreshToken in body — the httpOnly cookie is sent
+        // automatically because withCredentials:true is set on the instance.
+        // Use raw axios (not `api`) to avoid triggering this interceptor again.
+        const { data } = await axios.post(
+          '/api/auth/refresh',
+          {},                        // empty body — cookie carries the token
+          { withCredentials: true }
+        );
         const newToken = data.accessToken;
 
         localStorage.setItem('accessToken', newToken);
@@ -76,9 +80,8 @@ api.interceptors.response.use(
         return api(originalRequest);
       } catch (refreshErr) {
         processQueue(refreshErr, null);
-        // Refresh failed — force logout
+        // Refresh failed (cookie expired, account deactivated, etc.) — force logout
         localStorage.removeItem('accessToken');
-        localStorage.removeItem('refreshToken');
         window.location.href = '/login';
         return Promise.reject(refreshErr);
       } finally {

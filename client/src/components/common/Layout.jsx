@@ -1,6 +1,7 @@
 import { Outlet, NavLink, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { logout } from '../../app/slices/authSlice';
+import { logoutUser } from '../../app/slices/authSlice';
+
 import {
   CalendarDays, Users, DollarSign,
   LayoutDashboard, LogOut, Coffee,
@@ -19,9 +20,9 @@ export default function Layout() {
   const { user }  = useSelector((s) => s.auth);
 
   const handleLogout = () => {
-    dispatch(logout());
-    navigate('/login');
+    dispatch(logoutUser()).finally(() => navigate('/login'));
   };
+
 
   const visibleNav = NAV_ITEMS.filter(
     (item) => !user || item.roles.includes(user.role)

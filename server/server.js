@@ -1,8 +1,9 @@
 require('dotenv').config();
-const express = require('express');
-const helmet = require('helmet');
-const morgan = require('morgan');
-const cors = require('cors');
+const express      = require('express');
+const helmet       = require('helmet');
+const morgan       = require('morgan');
+const cors         = require('cors');
+const cookieParser = require('cookie-parser');
 
 const connectDB = require('./config/db');
 const { errorHandler, notFound } = require('./middleware/errorHandler');
@@ -28,6 +29,7 @@ app.use(cors({
 app.use(globalLimiter);          // apply rate limit to all routes
 app.use(morgan('dev'));
 app.use(express.json());
+app.use(cookieParser());          // parse httpOnly cookies for auth/refresh
 
 // ── Routes ────────────────────────────────────────────────
 app.use('/api/auth',    authRoutes);

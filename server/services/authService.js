@@ -66,6 +66,15 @@ const refresh = async (refreshToken) => {
     throw err;
   }
 
+  // Bug #2 fix: check isActive on every token refresh.
+  // When admin deactivates an account, the next refresh attempt (within 15 min)
+  // will be blocked here — enforcing revocation without a DB hit per request.
+  if (!user.isActive) {
+    const err = new Error('Account has been deactivated');
+    err.statusCode = 401;
+    throw err;
+  }
+
   const accessToken = generateAccessToken(user);
   return { accessToken };
 };

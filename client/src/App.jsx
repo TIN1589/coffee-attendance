@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { Toaster } from 'react-hot-toast';
 
 import { fetchMe } from './app/slices/authSlice';
+
 import ProtectedRoute from './routes/ProtectedRoute';
 
 import LoginPage       from './pages/LoginPage';
@@ -17,12 +18,14 @@ export default function App() {
   const dispatch        = useDispatch();
   const { isAuthenticated } = useSelector((state) => state.auth);
 
-  // On mount: restore user from access token (handles page refresh)
+  // On mount: always try to restore session.
+  // If access token is valid → success.
+  // If expired → Axios interceptor auto-refreshes via httpOnly cookie.
+  // If cookie also expired/missing → fetchMe rejected → redirect to login.
   useEffect(() => {
-    if (localStorage.getItem('accessToken')) {
-      dispatch(fetchMe());
-    }
+    dispatch(fetchMe());
   }, [dispatch]);
+
 
   return (
     <BrowserRouter>

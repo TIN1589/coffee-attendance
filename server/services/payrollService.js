@@ -1,7 +1,13 @@
 /**
  * payrollService.js
  * Aggregates approved shifts into monthly payroll records.
- * Uses upsert so re-generating is safe (idempotent).
+ *
+ * Idempotency rule:
+ *   - status='draft'  → recalculate freely (shifts may have changed)
+ *   - status='confirmed' | 'paid' → FROZEN, never overwrite totals
+ *
+ * This means generate is safe to re-run, but will NOT silently mutate
+ * already-confirmed payrolls even if new shifts were approved after confirmation.
  */
 const Payroll = require('../models/Payroll');
 const Shift   = require('../models/Shift');
@@ -44,9 +50,11 @@ const generatePayroll = async (month, year, adminId) => {
       pay:       sh.totalPay,
     }));
 
-    // upsert: replace existing draft, keep status if already confirmed/paid
-    const payroll = await Payroll.findOneAndUpdate(
-      { employeeId, month, year },
+    // ── Bug fix: only update if still in 'draft' status ──────────────────
+    // confirmed/paid payrolls are FROZEN — their totals must not change,
+    // even if new shifts were approved after confirmation.
+    let payroll = await Payroll.findOneAndUpdate(
+      { employeeId, month, year, status: 'draft' },  // ← status guard
       {
         $set: {
           totalHours,
@@ -54,10 +62,31 @@ const generatePayroll = async (month, year, adminId) => {
           shifts: shiftSnapshots,
           confirmedBy: adminId,
         },
-        $setOnInsert: { status: 'draft' },
       },
-      { upsert: true, new: true }
+      { new: true }
     );
+
+    if (!payroll) {
+      // findOneAndUpdate returned null → either record doesn't exist OR it's already confirmed/paid
+      const existing = await Payroll.findOne({ employeeId, month, year });
+
+      if (!existing) {
+        // First time generating for this employee/month — create as draft
+        payroll = await Payroll.create({
+          employeeId,
+          month,
+          year,
+          totalHours,
+          totalPay,
+          shifts: shiftSnapshots,
+          confirmedBy: adminId,
+          status: 'draft',
+        });
+      } else {
+        // Already confirmed or paid — preserve exactly as-is, do NOT overwrite
+        payroll = existing;
+      }
+    }
 
     results.push(payroll);
   }

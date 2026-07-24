@@ -1,14 +1,18 @@
 const jwt = require('jsonwebtoken');
 
 /**
- * Generate a short-lived access token (8 hours).
+ * Generate a short-lived access token (15 minutes).
+ * Short expiry limits the revocation window:
+ * a deactivated account becomes fully locked within 15 min max,
+ * not 8 hours. The Axios interceptor auto-refreshes transparently
+ * so user experience is unaffected.
  * Payload includes id + role so middleware never needs a DB hit.
  */
 const generateAccessToken = (user) =>
   jwt.sign(
     { id: user._id, role: user.role, position: user.position },
     process.env.JWT_SECRET,
-    { expiresIn: '8h' }
+    { expiresIn: '15m' }
   );
 
 /**
