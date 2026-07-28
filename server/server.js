@@ -14,6 +14,7 @@ const authRoutes    = require('./routes/auth');
 const shiftRoutes   = require('./routes/shifts');
 const payrollRoutes = require('./routes/payroll');
 const userRoutes    = require('./routes/users');
+const swapRoutes    = require('./routes/swapRoutes');
 
 // ── Bootstrap ─────────────────────────────────────────────
 connectDB();
@@ -36,6 +37,7 @@ app.use('/api/auth',    authRoutes);
 app.use('/api/shifts',  shiftRoutes);
 app.use('/api/payroll', payrollRoutes);
 app.use('/api/users',   userRoutes);
+app.use('/api/swaps',   swapRoutes);
 
 // ── Health check ──────────────────────────────────────────
 app.get('/api/health', (req, res) => res.json({ status: 'ok', timestamp: new Date() }));

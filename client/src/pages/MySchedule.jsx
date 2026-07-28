@@ -8,7 +8,10 @@ import { format } from 'date-fns';
 import toast from 'react-hot-toast';
 
 import { fetchMyShifts } from '../app/slices/shiftSlice';
+import { fetchMySwaps } from '../app/slices/swapSlice';
 import ShiftModal from '../components/Calendar/ShiftModal';
+import SwapRequestModal from '../components/SwapRequestModal';
+import SwapRequestList from '../components/SwapRequestList';
 
 // Map shift status → background color for FullCalendar events
 const STATUS_COLORS = {
@@ -42,6 +45,7 @@ export default function MySchedule() {
   const { myShifts, isLoading } = useSelector((s) => s.shifts);
 
   const [modalDate, setModalDate] = useState(null);
+  const [swapSourceShift, setSwapSourceShift] = useState(null);
 
   const today = new Date();
   // Dùng state để theo dõi tháng/năm đang hiển thị trên calendar
@@ -50,6 +54,7 @@ export default function MySchedule() {
 
   useEffect(() => {
     dispatch(fetchMyShifts({ month: currentMonth, year: currentYear }));
+    dispatch(fetchMySwaps());
   }, [dispatch, currentMonth, currentYear]);
 
   // Callback khi FullCalendar chuyển tháng/tuần (prev/next/today/view)
@@ -126,6 +131,22 @@ export default function MySchedule() {
     setModalDate(targetDate);
   }, [myShifts]);
 
+  const handleEventClick = useCallback(({ event }) => {
+    const { status } = event.extendedProps;
+    const shiftDate = new Date(event.startStr.split('T')[0]);
+    const todayDate = new Date(new Date().toISOString().split('T')[0]);
+    
+    // Only allow swapping for approved shifts in the future
+    if (status === 'approved' && shiftDate >= todayDate) {
+      const shift = myShifts.find(s => s._id === event.id);
+      if (shift) {
+        setSwapSourceShift(shift);
+      }
+    } else {
+      toast.info('Chỉ có thể đổi ca đã được duyệt và chưa làm');
+    }
+  }, [myShifts]);
+
   // Summary stats
   const approved = myShifts.filter((s) => s.status === 'approved');
   const totalPay = approved.reduce((sum, s) => sum + s.totalPay, 0);
@@ -153,6 +174,8 @@ export default function MySchedule() {
           ))}
         </div>
       </div>
+
+      <SwapRequestList />
 
       {/* Legend */}
       <div className="flex gap-4 mb-4">
@@ -185,6 +208,7 @@ export default function MySchedule() {
           events={events}
           eventOrder="sortOrder"
           dateClick={handleDateClick}
+          eventClick={handleEventClick}
           datesSet={handleDatesSet}
           height="100%"
           slotMinTime="06:00:00"
@@ -220,6 +244,14 @@ export default function MySchedule() {
         <ShiftModal
           date={modalDate}
           onClose={() => setModalDate(null)}
+        />
+      )}
+
+      {/* Swap request modal */}
+      {swapSourceShift && (
+        <SwapRequestModal
+          sourceShift={swapSourceShift}
+          onClose={() => setSwapSourceShift(null)}
         />
       )}
     </div>

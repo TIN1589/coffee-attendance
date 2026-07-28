@@ -38,9 +38,17 @@ const createShiftRules = [
     .withMessage('shiftType must be morning | afternoon | evening | off'),
 ];
 
+// ── Swap Request ──────────────────────────────────────────
+const createSwapRules = [
+  body('requesterShiftId').isMongoId().withMessage('Valid requesterShiftId required'),
+  body('targetEmployeeId').isMongoId().withMessage('Valid targetEmployeeId required'),
+  body('targetShiftId').optional({ checkFalsy: true }).isMongoId().withMessage('Valid targetShiftId required if provided'),
+];
+
 module.exports = {
   validate,
   loginRules,
   createUserRules,
   createShiftRules,
+  createSwapRules,
 };

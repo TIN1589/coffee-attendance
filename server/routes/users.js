@@ -8,7 +8,7 @@ const { createUserRules, validate } = require('../validations/validators');
 router.use(verifyToken);
 
 router.get('/dashboard', roleCheck('manager', 'admin'), ctrl.getDashboardStats);
-router.get('/',          roleCheck('admin'),             ctrl.getUsers);
+router.get('/',          ctrl.getUsers);
 router.post('/',         roleCheck('admin'), createUserRules, validate, ctrl.createUser);
 router.patch('/:id',     roleCheck('admin'),             ctrl.updateUser);
 

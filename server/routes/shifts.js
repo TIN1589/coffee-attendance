@@ -14,7 +14,7 @@ router.post('/',   createShiftRules, validate, ctrl.createShift);
 router.delete('/:id', ctrl.deleteShift);
 
 // Manager + Admin: all schedules & approval
-router.get('/all',           roleCheck('manager', 'admin'), ctrl.getAllShifts);
+router.get('/all',           ctrl.getAllShifts);
 router.patch('/:id/approve', roleCheck('manager', 'admin'), ctrl.approveShift);
 router.patch('/:id/reject',  roleCheck('manager', 'admin'), ctrl.rejectShift);
 

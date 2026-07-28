@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { format } from 'date-fns';
-import { CheckCircle, XCircle, Clock } from 'lucide-react';
+import { CheckCircle, XCircle, Clock, ArrowRightLeft, Check, X } from 'lucide-react';
 import { fetchAllShifts, approveShift, rejectShift } from '../app/slices/shiftSlice';
+import { fetchAllSwaps, approveSwap } from '../app/slices/swapSlice';
 
 const STATUS_BADGE = {
   pending:  'bg-orange-100 text-orange-700',
@@ -59,9 +60,11 @@ function RejectModal({ onConfirm, onClose }) {
 // ── Main component ────────────────────────────────────────
 export default function TeamSchedule() {
   const dispatch = useDispatch();
-  const { allShifts, isLoading } = useSelector((s) => s.shifts);
+  const { allShifts, isLoading: shiftLoading } = useSelector((s) => s.shifts);
+  const { allRequests, isLoading: swapLoading } = useSelector((s) => s.swaps);
 
   const today = new Date();
+  const [activeTab, setActiveTab] = useState('shifts'); // 'shifts' | 'swaps'
   const [month, setMonth] = useState(today.getMonth() + 1);
   const [year,  setYear]  = useState(today.getFullYear());
   const [filterStatus, setFilterStatus] = useState('');
@@ -69,6 +72,7 @@ export default function TeamSchedule() {
 
   useEffect(() => {
     dispatch(fetchAllShifts({ month, year, status: filterStatus || undefined }));
+    dispatch(fetchAllSwaps());
   }, [dispatch, month, year, filterStatus]);
 
   const handleApprove = (id) => dispatch(approveShift(id));
@@ -79,15 +83,16 @@ export default function TeamSchedule() {
   };
 
   const pendingCount = allShifts.filter((s) => s.status === 'pending').length;
+  const pendingSwapCount = allRequests.filter((r) => r.status === 'pending_approval').length;
 
   return (
     <div className="p-6">
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex items-center justify-between mb-4">
         <div>
           <h1 className="text-2xl font-bold text-gray-800">Lịch nhân viên</h1>
-          {pendingCount > 0 && (
+          {(pendingCount > 0 || pendingSwapCount > 0) && (
             <p className="text-sm text-orange-600 mt-1">
-              ⚠️ {pendingCount} ca đang chờ duyệt
+              ⚠️ {pendingCount} ca chờ duyệt, {pendingSwapCount} yêu cầu đổi ca
             </p>
           )}
         </div>
@@ -113,9 +118,29 @@ export default function TeamSchedule() {
         </div>
       </div>
 
-      {/* Table */}
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
-        <table className="w-full text-sm">
+      {/* Tabs */}
+      <div className="flex gap-4 border-b border-gray-200 mb-6">
+        <button 
+          onClick={() => setActiveTab('shifts')}
+          className={`py-3 px-2 font-medium text-sm transition-colors border-b-2 ${activeTab === 'shifts' ? 'border-[#1E3A5F] text-[#1E3A5F]' : 'border-transparent text-gray-500 hover:text-gray-700'}`}
+        >
+          Danh sách ca làm
+        </button>
+        <button 
+          onClick={() => setActiveTab('swaps')}
+          className={`py-3 px-2 font-medium text-sm transition-colors border-b-2 flex items-center gap-1 ${activeTab === 'swaps' ? 'border-[#1E3A5F] text-[#1E3A5F]' : 'border-transparent text-gray-500 hover:text-gray-700'}`}
+        >
+          <ArrowRightLeft size={16} /> Yêu cầu đổi ca
+          {pendingSwapCount > 0 && (
+            <span className="ml-1 bg-orange-100 text-orange-700 text-xs py-0.5 px-2 rounded-full">{pendingSwapCount}</span>
+          )}
+        </button>
+      </div>
+
+      {/* Content */}
+      {activeTab === 'shifts' ? (
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+          <table className="w-full text-sm">
           <thead>
             <tr className="bg-gray-50 border-b border-gray-200">
               {['Nhân viên', 'Vị trí', 'Ngày', 'Ca làm', 'Giờ', 'Lương ca', 'Trạng thái', 'Hành động'].map((h) => (
@@ -126,7 +151,7 @@ export default function TeamSchedule() {
             </tr>
           </thead>
           <tbody>
-            {isLoading ? (
+            {shiftLoading ? (
               <tr><td colSpan={8} className="text-center py-12 text-gray-400">Đang tải...</td></tr>
             ) : allShifts.length === 0 ? (
               <tr><td colSpan={8} className="text-center py-12 text-gray-400">Không có dữ liệu</td></tr>
@@ -181,6 +206,56 @@ export default function TeamSchedule() {
           </tbody>
         </table>
       </div>
+      ) : (
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-4">
+          {swapLoading ? (
+            <p className="text-center py-12 text-gray-400">Đang tải...</p>
+          ) : allRequests.length === 0 ? (
+            <p className="text-center py-12 text-gray-400">Không có dữ liệu đổi ca</p>
+          ) : (
+            <div className="space-y-3">
+              {allRequests.map(req => (
+                <div key={req._id} className="border border-gray-100 rounded-xl p-4 flex flex-col md:flex-row items-center justify-between gap-4">
+                  <div>
+                    <div className="flex items-center gap-2 mb-2">
+                      <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase ${req.status === 'pending_approval' ? 'bg-orange-100 text-orange-700' : req.status === 'approved' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'}`}>
+                        {req.status === 'pending_approval' ? 'Chờ duyệt' : req.status === 'approved' ? 'Đã duyệt' : req.status === 'pending_target' ? 'Chờ nv' : 'Từ chối'}
+                      </span>
+                      <span className="text-sm font-semibold text-gray-800">{req.requesterId?.name}</span>
+                      <ArrowRightLeft size={14} className="text-gray-400 mx-1" />
+                      <span className="text-sm font-semibold text-gray-800">{req.targetEmployeeId?.name}</span>
+                    </div>
+                    <div className="text-xs text-gray-600 space-y-1">
+                      <p>Ca của <strong>{req.requesterId?.name}</strong>: {SHIFT_LABEL[req.requesterShiftId?.shiftType] || req.requesterShiftId?.shiftType} - {req.requesterShiftId?.date && format(new Date(req.requesterShiftId?.date), 'dd/MM/yyyy')}</p>
+                      {req.targetShiftId ? (
+                        <p>Ca của <strong>{req.targetEmployeeId?.name}</strong>: {SHIFT_LABEL[req.targetShiftId?.shiftType] || req.targetShiftId?.shiftType} - {req.targetShiftId?.date && format(new Date(req.targetShiftId?.date), 'dd/MM/yyyy')}</p>
+                      ) : (
+                        <p><strong>{req.requesterId?.name}</strong> xin nhường ca cho <strong>{req.targetEmployeeId?.name}</strong> (không lấy ca lại)</p>
+                      )}
+                    </div>
+                  </div>
+                  {req.status === 'pending_approval' && (
+                    <div className="flex gap-2 shrink-0">
+                      <button 
+                        onClick={() => dispatch(approveSwap({ id: req._id, action: 'approve' }))}
+                        className="flex items-center gap-1 px-3 py-1.5 bg-green-50 text-green-700 hover:bg-green-100 rounded-lg text-sm font-medium transition-colors"
+                      >
+                        <Check size={16} /> Duyệt
+                      </button>
+                      <button 
+                        onClick={() => dispatch(approveSwap({ id: req._id, action: 'reject' }))}
+                        className="flex items-center gap-1 px-3 py-1.5 bg-red-50 text-red-700 hover:bg-red-100 rounded-lg text-sm font-medium transition-colors"
+                      >
+                        <X size={16} /> Từ chối
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
 
       {rejectTarget && (
         <RejectModal
