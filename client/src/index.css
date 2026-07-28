@@ -11,11 +11,12 @@
 }
 
 /* FullCalendar overrides to match our design system */
-.fc .fc-toolbar-title        { font-size: 1rem !important; font-weight: 700; color: #1E3A5F; }
-.fc .fc-button               { background: #1E3A5F !important; border-color: #1E3A5F !important; font-size: 0.75rem !important; }
+.fc .fc-toolbar-title        { font-size: 1.1rem !important; font-weight: 700; color: #1E3A5F; }
+.fc .fc-button               { background: #1E3A5F !important; border-color: #1E3A5F !important; font-size: 0.8rem !important; border-radius: 8px !important; padding: 6px 12px !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; }
 .fc .fc-button:hover         { background: #2E86AB !important; border-color: #2E86AB !important; }
 .fc .fc-button-active        { background: #2E86AB !important; }
+.fc .fc-icon                 { font-size: 1.2em !important; vertical-align: middle !important; display: inline-block !important; }
 .fc .fc-day-today            { background: #EFF6FF !important; }
 .fc .fc-daygrid-day:hover    { background: #F8FAFC; cursor: pointer; }
-.fc .fc-event                { border-radius: 6px !important; font-size: 0.7rem; }
+.fc .fc-event                { border-radius: 6px !important; font-size: 0.75rem; }
 .fc .fc-event-title          { font-weight: 600; }

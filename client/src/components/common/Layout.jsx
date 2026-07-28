@@ -57,11 +57,21 @@ export default function Layout() {
           ))}
         </nav>
 
-        {/* User info + logout */}
-        <div className="px-4 py-4 border-t border-white/10">
-          <p className="text-xs text-white/50 mb-1">Đang đăng nhập</p>
-          <p className="text-sm font-semibold truncate">{user?.name}</p>
-          <p className="text-xs text-white/60 capitalize mb-3">{user?.role} · {user?.position}</p>
+          {/* User info + logout */}
+          <div className="px-4 py-4 border-t border-white/10">
+            <p className="text-xs text-white/50 mb-1">Đang đăng nhập</p>
+            <p className="text-sm font-semibold truncate">{user?.name}</p>
+            <p className="text-xs text-white/60 mb-3">
+              {user?.role === 'admin' ? 'Admin' : user?.role === 'manager' ? 'Quản lý' : 'Nhân viên'}
+              {' · '}
+              {
+                user?.position === 'quan_ly' ? 'Quản lý' :
+                user?.position === 'admin_system' ? 'Admin System' :
+                user?.position === 'phuc_vu' ? 'Phục vụ' :
+                user?.position === 'thu_ngan' ? 'Thu ngân' :
+                user?.position === 'pha_che' ? 'Pha chế' : (user?.position || 'Chưa xếp vị trí')
+              }
+            </p>
           <button
             onClick={handleLogout}
             className="flex items-center gap-2 text-xs text-red-300 hover:text-red-100 transition-colors"

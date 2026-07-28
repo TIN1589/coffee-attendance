@@ -19,13 +19,15 @@ const loginRules = [
   body('password').notEmpty().withMessage('Password is required'),
 ];
 
-// ── User creation (admin) ─────────────────────────────────
 const createUserRules = [
   body('name').trim().notEmpty().withMessage('Name is required'),
   body('email').isEmail().normalizeEmail().withMessage('Valid email required'),
   body('password').isLength({ min: 6 }).withMessage('Password must be at least 6 characters'),
   body('role').isIn(['employee', 'manager', 'admin']).withMessage('Invalid role'),
-  body('position').isIn(['phuc_vu', 'thu_ngan', 'pha_che']).withMessage('Invalid position'),
+  body('position')
+    .optional({ checkFalsy: true })
+    .isIn(['phuc_vu', 'thu_ngan', 'pha_che', 'quan_ly', 'admin_system'])
+    .withMessage('Invalid position'),
 ];
 
 // ── Shift creation ────────────────────────────────────────

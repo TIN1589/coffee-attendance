@@ -11,6 +11,13 @@ const STATUS_BADGE = {
 };
 const STATUS_LABEL = { pending: 'Chờ duyệt', approved: 'Đã duyệt', rejected: 'Từ chối' };
 const SHIFT_LABEL  = { morning: 'Ca sáng', afternoon: 'Ca chiều', evening: 'Ca tối', off: 'Ngày nghỉ' };
+const POSITION_LABEL = {
+  phuc_vu: 'Phục vụ',
+  thu_ngan: 'Thu ngân',
+  pha_che: 'Pha chế',
+  quan_ly: 'Quản lý',
+  admin_system: 'Admin System',
+};
 
 // ── Reject reason modal ───────────────────────────────────
 function RejectModal({ onConfirm, onClose }) {
@@ -122,8 +129,8 @@ export default function TeamSchedule() {
                   <td className="px-4 py-3 font-medium text-gray-800">
                     {shift.employeeId?.name || '—'}
                   </td>
-                  <td className="px-4 py-3 text-gray-600 capitalize">
-                    {shift.employeeId?.position?.replace('_', ' ')}
+                  <td className="px-4 py-3 text-gray-600">
+                    {POSITION_LABEL[shift.employeeId?.position] || shift.employeeId?.position || '—'}
                   </td>
                   <td className="px-4 py-3 text-gray-600">
                     {format(new Date(shift.date), 'dd/MM/yyyy')}

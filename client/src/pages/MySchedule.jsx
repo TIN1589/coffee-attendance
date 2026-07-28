@@ -40,16 +40,12 @@ export default function MySchedule() {
 
   // Callback khi FullCalendar chuyển tháng (prev/next/today)
   const handleDatesSet = useCallback((info) => {
-    // info.start là ngày đầu tháng đang hiển thị
-    // Lấy ngày giữa khoảng để xác định đúng tháng
-    const mid = new Date((info.start.getTime() + info.end.getTime()) / 2);
-    const m = mid.getMonth() + 1;
-    const y = mid.getFullYear();
-    if (m !== currentMonth || y !== currentYear) {
-      setCurrentMonth(m);
-      setCurrentYear(y);
-    }
-  }, [currentMonth, currentYear]);
+    const currentStart = info.view.currentStart;
+    const m = currentStart.getMonth() + 1;
+    const y = currentStart.getFullYear();
+    setCurrentMonth(m);
+    setCurrentYear(y);
+  }, []);
 
   // Convert shifts to FullCalendar event objects
   const events = myShifts.map((shift) => ({
@@ -124,32 +120,39 @@ export default function MySchedule() {
       </div>
 
       {/* Calendar */}
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-200 flex-1 p-4 min-h-0">
-        {isLoading ? (
-          <div className="flex items-center justify-center h-full">
-            <p className="text-gray-400">Đang tải lịch...</p>
+      <div className="bg-white rounded-2xl shadow-sm border border-gray-200 flex-1 p-4 min-h-0 relative">
+        {isLoading && (
+          <div className="absolute inset-0 z-10 bg-white/60 flex items-center justify-center backdrop-blur-[1px]">
+            <div className="flex items-center gap-2 bg-white px-4 py-2 rounded-xl shadow-md border border-gray-100">
+              <div className="w-4 h-4 border-2 border-[#1E3A5F] border-t-transparent rounded-full animate-spin" />
+              <span className="text-xs text-gray-600 font-medium">Đang tải ca làm...</span>
+            </div>
           </div>
-        ) : (
-          <FullCalendar
-            plugins={[dayGridPlugin, interactionPlugin]}
-            initialView="dayGridMonth"
-            locale="vi"
-            events={events}
-            dateClick={handleDateClick}
-            datesSet={handleDatesSet}
-            height="100%"
-            headerToolbar={{
-              left:  'prev,next today',
-              center: 'title',
-              right: 'dayGridMonth,dayGridWeek',
-            }}
-            eventContent={(eventInfo) => (
-              <div className="px-1 py-0.5 truncate text-xs font-medium text-white">
-                {eventInfo.event.title}
-              </div>
-            )}
-          />
         )}
+        <FullCalendar
+          plugins={[dayGridPlugin, interactionPlugin]}
+          initialView="dayGridMonth"
+          locale="vi"
+          events={events}
+          dateClick={handleDateClick}
+          datesSet={handleDatesSet}
+          height="100%"
+          buttonText={{
+            today: 'Hôm nay',
+            month: 'Tháng',
+            week: 'Tuần',
+          }}
+          headerToolbar={{
+            left:  'prev,next today',
+            center: 'title',
+            right: 'dayGridMonth,dayGridWeek',
+          }}
+          eventContent={(eventInfo) => (
+            <div className="px-1 py-0.5 truncate text-xs font-medium text-white">
+              {eventInfo.event.title}
+            </div>
+          )}
+        />
       </div>
 
       {/* Shift registration modal */}

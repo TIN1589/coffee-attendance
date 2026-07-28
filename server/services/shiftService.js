@@ -18,7 +18,7 @@ const toDateOnly = (d) => {
 
 // ── Business Rules ────────────────────────────────────────
 
-const MAX_DAYS_AHEAD = 7;
+const MAX_DAYS_AHEAD = 30; // Cho phép nhân viên đăng ký ca trước tối đa 30 ngày (1 tháng)
 
 const validateShiftDate = (date) => {
   const today    = toDateOnly(new Date());
@@ -26,12 +26,12 @@ const validateShiftDate = (date) => {
   const maxDate  = toDateOnly(new Date(Date.now() + MAX_DAYS_AHEAD * 86400000));
 
   if (target < today) {
-    const err = new Error('Cannot register shift for a past date');
+    const err = new Error('Không thể đăng ký ca cho ngày trong quá khứ');
     err.statusCode = 400;
     throw err;
   }
   if (target > maxDate) {
-    const err = new Error(`Cannot register shifts more than ${MAX_DAYS_AHEAD} days ahead`);
+    const err = new Error(`Chỉ được phép đăng ký ca trước tối đa ${MAX_DAYS_AHEAD} ngày`);
     err.statusCode = 400;
     throw err;
   }
@@ -86,8 +86,10 @@ const getMyShifts = async (employeeId, { month, year }) => {
   const filter = { employeeId };
 
   if (month && year) {
-    const start = new Date(year, month - 1, 1);
-    const end   = new Date(year, month, 0, 23, 59, 59); // last day of month
+    const m = Number(month);
+    const y = Number(year);
+    const start = new Date(Date.UTC(y, m - 1, 1, 0, 0, 0));
+    const end   = new Date(Date.UTC(y, m, 0, 23, 59, 59, 999));
     filter.date = { $gte: start, $lte: end };
   }
 
@@ -103,8 +105,10 @@ const getAllShifts = async ({ month, year, status }) => {
   const filter = {};
 
   if (month && year) {
-    const start = new Date(year, month - 1, 1);
-    const end   = new Date(year, month, 0, 23, 59, 59);
+    const m = Number(month);
+    const y = Number(year);
+    const start = new Date(Date.UTC(y, m - 1, 1, 0, 0, 0));
+    const end   = new Date(Date.UTC(y, m, 0, 23, 59, 59, 999));
     filter.date = { $gte: start, $lte: end };
   }
   if (status) filter.status = status;

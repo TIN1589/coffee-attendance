@@ -32,7 +32,7 @@ const {
   SEED_ADMIN_NAME     = 'Admin',
   SEED_ADMIN_EMAIL    = 'admin@cafe.vn',
   SEED_ADMIN_PASSWORD = 'changeme_immediately',
-  SEED_ADMIN_POSITION = 'phuc_vu',
+  SEED_ADMIN_POSITION = 'admin_system',
   NODE_ENV            = 'development',
 } = process.env;
 

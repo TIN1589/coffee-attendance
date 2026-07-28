@@ -18,8 +18,10 @@ const User    = require('../models/User');
  * Only approved shifts are included.
  */
 const generatePayroll = async (month, year, adminId) => {
-  const start = new Date(year, month - 1, 1);
-  const end   = new Date(year, month, 0, 23, 59, 59);
+  const m = Number(month);
+  const y = Number(year);
+  const start = new Date(Date.UTC(y, m - 1, 1, 0, 0, 0));
+  const end   = new Date(Date.UTC(y, m, 0, 23, 59, 59, 999));
 
   // Fetch all approved shifts in the month
   const shifts = await Shift.find({

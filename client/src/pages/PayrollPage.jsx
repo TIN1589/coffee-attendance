@@ -167,8 +167,14 @@ function TeamPayroll({ month, year }) {
               payrolls.map((p, i) => (
                 <tr key={p._id} className={i % 2 === 0 ? 'bg-white' : 'bg-gray-50/40'}>
                   <td className="px-5 py-3 font-medium text-gray-800">{p.employeeId?.name}</td>
-                  <td className="px-5 py-3 text-gray-600 capitalize">
-                    {p.employeeId?.position?.replace('_', ' ')}
+                  <td className="px-5 py-3 text-gray-600">
+                    {
+                      p.employeeId?.position === 'quan_ly' ? 'Quản lý' :
+                      p.employeeId?.position === 'admin_system' ? 'Admin System' :
+                      p.employeeId?.position === 'phuc_vu' ? 'Phục vụ' :
+                      p.employeeId?.position === 'thu_ngan' ? 'Thu ngân' :
+                      p.employeeId?.position === 'pha_che' ? 'Pha chế' : (p.employeeId?.position || '—')
+                    }
                   </td>
                   <td className="px-5 py-3 text-gray-700">{p.totalHours}h</td>
                   <td className="px-5 py-3 text-gray-700">{p.shifts?.length} ca</td>

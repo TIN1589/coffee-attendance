@@ -7,7 +7,15 @@ import {
 import { Users, Clock, DollarSign, TrendingUp, CheckCircle, AlertCircle } from 'lucide-react';
 
 // ── Color palette for charts ──────────────────────────────
-const PIE_COLORS = ['#2E86AB', '#1E3A5F', '#22C55E', '#F97316'];
+const PIE_COLORS = ['#2E86AB', '#1E3A5F', '#22C55E', '#F97316', '#8B5CF6'];
+
+const POSITION_MAP = {
+  phuc_vu: 'Phục vụ',
+  thu_ngan: 'Thu ngân',
+  pha_che: 'Pha chế',
+  quan_ly: 'Quản lý',
+  admin_system: 'Admin System',
+};
 
 // ── KPI card ──────────────────────────────────────────────
 function KpiCard({ icon: Icon, label, value, sub, color, trend }) {
@@ -115,7 +123,7 @@ export default function AdminDashboard() {
     return acc;
   }, {});
   const pieData = Object.entries(bySalaryPosition).map(([name, value]) => ({
-    name: name.replace('_', ' '),
+    name: POSITION_MAP[name] || name.replace('_', ' '),
     value,
   }));
 
@@ -245,7 +253,7 @@ export default function AdminDashboard() {
                         {s.shiftType === 'morning'   ? '6:00–12:00' :
                          s.shiftType === 'afternoon' ? '12:00–17:00' : '17:00–22:00'}
                         &nbsp;·&nbsp;
-                        {s.employeeId?.position?.replace('_', ' ')}
+                        {POSITION_MAP[s.employeeId?.position] || s.employeeId?.position?.replace('_', ' ')}
                       </p>
                     </div>
                     <span className={`text-xs px-2.5 py-1 rounded-full font-medium
@@ -325,7 +333,9 @@ export default function AdminDashboard() {
               return (
                 <tr key={p._id} className={`border-b border-gray-50 ${i % 2 === 0 ? '' : 'bg-gray-50/30'}`}>
                   <td className="py-2.5 font-medium text-gray-800">{p.employeeId?.name}</td>
-                  <td className="py-2.5 text-gray-600 capitalize">{p.employeeId?.position?.replace('_', ' ')}</td>
+                  <td className="py-2.5 text-gray-600">
+                    {POSITION_MAP[p.employeeId?.position] || p.employeeId?.position?.replace('_', ' ')}
+                  </td>
                   <td className="py-2.5 text-gray-700">{empApproved} ca</td>
                   <td className="py-2.5 text-gray-700">{p.totalHours}h</td>
                   <td className="py-2.5 font-semibold text-green-700">{p.totalPay.toLocaleString('vi-VN')}</td>

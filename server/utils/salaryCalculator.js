@@ -5,7 +5,6 @@
  * and reused across services without duplication.
  */
 
-// Rates config — tách riêng 3 ca cho từng vị trí
 const RATES = {
   phuc_vu: {
     morning:   { hours: 6, rate: 25000 },
@@ -21,6 +20,16 @@ const RATES = {
     morning:   { hours: 6, rate: 30000 },
     afternoon: { hours: 5, rate: 28000 },
     evening:   { hours: 5, rate: 29000 },   // ca tối thưởng thêm 1k/h
+  },
+  quan_ly: {
+    morning:   { hours: 6, rate: 35000 },
+    afternoon: { hours: 5, rate: 33000 },
+    evening:   { hours: 5, rate: 34000 },
+  },
+  admin_system: {
+    morning:   { hours: 6, rate: 0 },
+    afternoon: { hours: 5, rate: 0 },
+    evening:   { hours: 5, rate: 0 },
   },
 };
 

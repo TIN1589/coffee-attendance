@@ -6,7 +6,7 @@ import App from './App';
 import './index.css';
 
 async function enableMocking() {
-  if (import.meta.env.DEV) {
+  if (import.meta.env.VITE_ENABLE_MOCK === 'true') {
     const { worker } = await import('./mocks/browser');
     return worker.start({
       onUnhandledRequest: 'bypass', // không mock thì bỏ qua (ví dụ Google Fonts)

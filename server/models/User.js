@@ -28,11 +28,21 @@ const userSchema = new mongoose.Schema(
       enum: ['employee', 'manager', 'admin'],
       default: 'employee',
     },
-    // position determines salary rate
+    // position determines job title & salary rate
     position: {
       type: String,
-      enum: ['phuc_vu', 'thu_ngan', 'pha_che'],
-      required: [true, 'Position is required'],
+      enum: ['phuc_vu', 'thu_ngan', 'pha_che', 'quan_ly', 'admin_system'],
+      default: function () {
+        if (this.role === 'admin') return 'admin_system';
+        if (this.role === 'manager') return 'quan_ly';
+        return undefined;
+      },
+      required: [
+        function () {
+          return this.role === 'employee';
+        },
+        'Position is required for employees',
+      ],
     },
     isActive: {
       type: Boolean,
