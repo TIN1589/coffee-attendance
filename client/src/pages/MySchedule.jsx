@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import FullCalendar from '@fullcalendar/react';
 import dayGridPlugin from '@fullcalendar/daygrid';
+import timeGridPlugin from '@fullcalendar/timegrid';
 import interactionPlugin from '@fullcalendar/interaction';
 import { format } from 'date-fns';
 import toast from 'react-hot-toast';
@@ -16,10 +17,23 @@ const STATUS_COLORS = {
   rejected: '#EF4444',   // red
 };
 
+const SHIFT_ORDER = {
+  morning:   1,
+  afternoon: 2,
+  evening:   3,
+  off:       4,
+};
+
+const SHIFT_TIMES = {
+  morning:   { start: '06:00:00', end: '12:00:00' },
+  afternoon: { start: '12:00:00', end: '17:00:00' },
+  evening:   { start: '17:00:00', end: '22:00:00' },
+};
+
 const SHIFT_TYPE_LABELS = {
-  morning:   'Ca sáng',
-  afternoon: 'Ca chiều',
-  evening:   'Ca tối',
+  morning:   'Ca sáng (6:00 – 12:00)',
+  afternoon: 'Ca chiều (12:00 – 17:00)',
+  evening:   'Ca tối (17:00 – 22:00)',
   off:       'Ngày nghỉ',
 };
 
@@ -38,43 +52,78 @@ export default function MySchedule() {
     dispatch(fetchMyShifts({ month: currentMonth, year: currentYear }));
   }, [dispatch, currentMonth, currentYear]);
 
-  // Callback khi FullCalendar chuyển tháng (prev/next/today)
+  // Callback khi FullCalendar chuyển tháng/tuần (prev/next/today/view)
   const handleDatesSet = useCallback((info) => {
-    const currentStart = info.view.currentStart;
-    const m = currentStart.getMonth() + 1;
-    const y = currentStart.getFullYear();
+    // Lấy ngày giữa khoảng thời gian hiển thị (hoạt động tốt cho cả chế độ Tháng và Tuần)
+    const mid = new Date((info.start.getTime() + info.end.getTime()) / 2);
+    const m = mid.getMonth() + 1;
+    const y = mid.getFullYear();
     setCurrentMonth(m);
     setCurrentYear(y);
   }, []);
 
-  // Convert shifts to FullCalendar event objects
-  const events = myShifts.map((shift) => ({
-    id:              shift._id,
-    title:           SHIFT_TYPE_LABELS[shift.shiftType] || shift.shiftType,
-    date:            format(new Date(shift.date), 'yyyy-MM-dd'),
-    backgroundColor: STATUS_COLORS[shift.status] || '#6B7280',
-    borderColor:     STATUS_COLORS[shift.status] || '#6B7280',
-    extendedProps:   { status: shift.status, totalPay: shift.totalPay },
-  }));
+  // Convert shifts to FullCalendar event objects với khung giờ chuẩn cho chế độ xem Tuần
+  const events = myShifts
+    .map((shift) => {
+      const dateStr = format(new Date(shift.date), 'yyyy-MM-dd');
+      const timeInfo = SHIFT_TIMES[shift.shiftType];
+
+      if (timeInfo) {
+        return {
+          id:              shift._id,
+          title:           SHIFT_TYPE_LABELS[shift.shiftType] || shift.shiftType,
+          start:           `${dateStr}T${timeInfo.start}`,
+          end:             `${dateStr}T${timeInfo.end}`,
+          allDay:          false,
+          backgroundColor: STATUS_COLORS[shift.status] || '#6B7280',
+          borderColor:     STATUS_COLORS[shift.status] || '#6B7280',
+          sortOrder:       SHIFT_ORDER[shift.shiftType] || 99,
+          extendedProps:   {
+            status:    shift.status,
+            totalPay:  shift.totalPay,
+            shiftType: shift.shiftType,
+          },
+        };
+      }
+
+      return {
+        id:              shift._id,
+        title:           SHIFT_TYPE_LABELS[shift.shiftType] || shift.shiftType,
+        start:           dateStr,
+        allDay:          true,
+        backgroundColor: STATUS_COLORS[shift.status] || '#6B7280',
+        borderColor:     STATUS_COLORS[shift.status] || '#6B7280',
+        sortOrder:       SHIFT_ORDER[shift.shiftType] || 99,
+        extendedProps:   {
+          status:    shift.status,
+          totalPay:  shift.totalPay,
+          shiftType: shift.shiftType,
+        },
+      };
+    })
+    .sort((a, b) => a.sortOrder - b.sortOrder);
 
   // Called when employee clicks an empty day
   const handleDateClick = useCallback(({ dateStr }) => {
-    // Prevent clicking past dates
-    const clicked = new Date(dateStr);
-    const todayStart = new Date();
-    todayStart.setHours(0, 0, 0, 0);
-    if (clicked < todayStart) return;
+    // Chuẩn hóa dateStr (loại bỏ phần T00:00:00 nếu có từ chế độ xem tuần)
+    const targetDate = dateStr.split('T')[0];
+    const todayStr = format(new Date(), 'yyyy-MM-dd');
+
+    if (targetDate < todayStr) {
+      toast.error('Không thể đăng ký ca làm cho ngày trong quá khứ');
+      return;
+    }
 
     // Prevent clicking a day that already has a shift
     const exists = myShifts.some(
-      (s) => format(new Date(s.date), 'yyyy-MM-dd') === dateStr
+      (s) => format(new Date(s.date), 'yyyy-MM-dd') === targetDate
     );
     if (exists) {
       toast.info('Bạn đã đăng ký ca làm cho ngày này rồi');
       return;
     }
 
-    setModalDate(dateStr);
+    setModalDate(targetDate);
   }, [myShifts]);
 
   // Summary stats
@@ -130,13 +179,16 @@ export default function MySchedule() {
           </div>
         )}
         <FullCalendar
-          plugins={[dayGridPlugin, interactionPlugin]}
+          plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
           initialView="dayGridMonth"
           locale="vi"
           events={events}
+          eventOrder="sortOrder"
           dateClick={handleDateClick}
           datesSet={handleDatesSet}
           height="100%"
+          slotMinTime="06:00:00"
+          slotMaxTime="22:30:00"
           buttonText={{
             today: 'Hôm nay',
             month: 'Tháng',
@@ -145,13 +197,21 @@ export default function MySchedule() {
           headerToolbar={{
             left:  'prev,next today',
             center: 'title',
-            right: 'dayGridMonth,dayGridWeek',
+            right: 'dayGridMonth,timeGridWeek',
           }}
-          eventContent={(eventInfo) => (
-            <div className="px-1 py-0.5 truncate text-xs font-medium text-white">
-              {eventInfo.event.title}
-            </div>
-          )}
+          eventContent={(eventInfo) => {
+            const { status } = eventInfo.event.extendedProps || {};
+            const bgColor = STATUS_COLORS[status] || '#22C55E';
+
+            return (
+              <div
+                className="px-2 py-1 truncate text-[11px] font-semibold text-white rounded-md shadow-sm h-full w-full flex flex-col justify-center"
+                style={{ backgroundColor: bgColor }}
+              >
+                <span>{eventInfo.event.title}</span>
+              </div>
+            );
+          }}
         />
       </div>
 

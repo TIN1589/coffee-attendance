@@ -82,7 +82,7 @@ api.interceptors.response.use(
         processQueue(refreshErr, null);
         // Refresh failed (cookie expired, account deactivated, etc.) — force logout
         localStorage.removeItem('accessToken');
-        window.location.href = '/login';
+        window.dispatchEvent(new CustomEvent('auth:logout'));
         return Promise.reject(refreshErr);
       } finally {
         isRefreshing = false;

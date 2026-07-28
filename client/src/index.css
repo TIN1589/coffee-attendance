@@ -18,5 +18,6 @@
 .fc .fc-icon                 { font-size: 1.2em !important; vertical-align: middle !important; display: inline-block !important; }
 .fc .fc-day-today            { background: #EFF6FF !important; }
 .fc .fc-daygrid-day:hover    { background: #F8FAFC; cursor: pointer; }
-.fc .fc-event                { border-radius: 6px !important; font-size: 0.75rem; }
+.fc .fc-daygrid-day-events    { min-height: 110px !important; }
+.fc .fc-daygrid-event         { background-color: transparent !important; border-color: transparent !important; box-shadow: none !important; margin-top: 0 !important; }
 .fc .fc-event-title          { font-weight: 600; }

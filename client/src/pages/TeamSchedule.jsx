@@ -10,7 +10,14 @@ const STATUS_BADGE = {
   rejected: 'bg-red-100 text-red-700',
 };
 const STATUS_LABEL = { pending: 'Chờ duyệt', approved: 'Đã duyệt', rejected: 'Từ chối' };
-const SHIFT_LABEL  = { morning: 'Ca sáng', afternoon: 'Ca chiều', evening: 'Ca tối', off: 'Ngày nghỉ' };
+const SHIFT_LABEL  = {
+  morning:   'Ca sáng (6:00 – 12:00)',
+  afternoon: 'Ca chiều (12:00 – 17:00)',
+  evening:   'Ca tối (17:00 – 22:00)',
+  off:       'Ngày nghỉ',
+};
+const SHIFT_ORDER = { morning: 1, afternoon: 2, evening: 3, off: 4 };
+
 const POSITION_LABEL = {
   phuc_vu: 'Phục vụ',
   thu_ngan: 'Thu ngân',
@@ -124,7 +131,13 @@ export default function TeamSchedule() {
             ) : allShifts.length === 0 ? (
               <tr><td colSpan={8} className="text-center py-12 text-gray-400">Không có dữ liệu</td></tr>
             ) : (
-              allShifts.map((shift, i) => (
+              [...allShifts]
+                .sort((a, b) => {
+                  const dateDiff = new Date(a.date) - new Date(b.date);
+                  if (dateDiff !== 0) return dateDiff;
+                  return (SHIFT_ORDER[a.shiftType] || 99) - (SHIFT_ORDER[b.shiftType] || 99);
+                })
+                .map((shift, i) => (
                 <tr key={shift._id} className={i % 2 === 0 ? 'bg-white' : 'bg-gray-50/50'}>
                   <td className="px-4 py-3 font-medium text-gray-800">
                     {shift.employeeId?.name || '—'}

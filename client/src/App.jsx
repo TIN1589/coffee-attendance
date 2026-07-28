@@ -3,7 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { Toaster } from 'react-hot-toast';
 
-import { fetchMe } from './app/slices/authSlice';
+import { fetchMe, clearLocalAuth } from './app/slices/authSlice';
 
 import ProtectedRoute from './routes/ProtectedRoute';
 
@@ -24,6 +24,12 @@ export default function App() {
   // If cookie also expired/missing → fetchMe rejected → redirect to login.
   useEffect(() => {
     dispatch(fetchMe());
+
+    const handleAuthLogout = () => {
+      dispatch(clearLocalAuth());
+    };
+    window.addEventListener('auth:logout', handleAuthLogout);
+    return () => window.removeEventListener('auth:logout', handleAuthLogout);
   }, [dispatch]);
 
 
