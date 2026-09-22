@@ -2,7 +2,7 @@
 
 <img src="https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/coffee.svg" width="80" height="80" alt="CaféShift Logo" />
 
-# ☕ CaféShift
+# CaféShift
 
 ### Hệ thống Chấm Công & Tính Lương cho Quán Cà Phê
 
@@ -13,13 +13,13 @@
 [![TailwindCSS](https://img.shields.io/badge/Tailwind-3-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
 [![License](https://img.shields.io/badge/License-MIT-F97316?style=for-the-badge)](LICENSE)
 
-**[📖 Tài liệu API](#-api-documentation) · [🚀 Hướng dẫn cài đặt](#️-cài-đặt--chạy-local) · [🗺️ Roadmap](#️-roadmap)**
+**[Tài liệu API](#-api-documentation) · [Hướng dẫn cài đặt](#️-cài-đặt--chạy-local) · [Roadmap](#️-roadmap)**
 
 </div>
 
 ---
 
-## 📌 Giới thiệu
+## Giới thiệu
 
 **CaféShift** là ứng dụng quản lý chấm công và tính lương dành riêng cho quán cà phê, được xây dựng trên kiến trúc **MERN Stack** với hệ thống phân quyền 3 cấp (Employee / Manager / Admin).
 
@@ -27,20 +27,20 @@ Nhân viên tự đăng ký ca làm trên lịch, quản lý duyệt/từ chối
 
 ---
 
-## ✨ Tính năng chính
+## Tính năng chính
 
 | Phân hệ | Chức năng |
 |---------|-----------|
-| 🔐 **Xác thực** | Đăng nhập JWT · Auto-refresh token · Rate limiting chống brute-force |
-| 📅 **Lịch làm việc** | Đăng ký ca bằng FullCalendar · Giới hạn 7 ngày tới · Chống trùng ca |
-| ✅ **Duyệt ca** | Manager duyệt / từ chối inline với lý do · Realtime UI update |
-| 💰 **Bảng lương** | Tự động tính từ ca đã duyệt · Snapshot lương tại thời điểm tạo · Xuất theo tháng |
-| 📊 **Dashboard** | KPI cards · Biểu đồ Recharts (Bar + Pie) · Activity feed |
-| 👥 **Quản lý NV** | Admin tạo / cập nhật tài khoản · Phân quyền · Kích hoạt/vô hiệu hoá |
+| **Xác thực** | Đăng nhập JWT · Auto-refresh token · Rate limiting chống brute-force |
+| **Lịch làm việc** | Đăng ký ca bằng FullCalendar · Giới hạn 7 ngày tới · Chống trùng ca |
+| **Duyệt ca** | Manager duyệt / từ chối inline với lý do · Realtime UI update |
+| **Bảng lương** | Tự động tính từ ca đã duyệt · Snapshot lương tại thời điểm tạo · Xuất theo tháng |
+| **Dashboard** | KPI cards · Biểu đồ Recharts (Bar + Pie) · Activity feed |
+| **Quản lý NV** | Admin tạo / cập nhật tài khoản · Phân quyền · Kích hoạt/vô hiệu hoá |
 
 ---
 
-## 🛠️ Tech Stack
+## Tech Stack
 
 <table>
 <tr>
@@ -74,14 +74,14 @@ Nhân viên tự đăng ký ca làm trên lịch, quản lý duyệt/từ chối
 
 ---
 
-## 🏗️ Kiến trúc dự án
+## Kiến trúc dự án
 
 ```
 coffee-attendance/
-├── 📁 server/                     # Express API
+├── server/                        # Express API
 │   ├── config/db.js               # MongoDB connection
 │   ├── controllers/               # Request → Service → Response (thin layer)
-│   ├── services/              ★   # Business logic (core layer)
+│   ├── services/                  # Business logic (core layer)
 │   │   ├── authService.js         # Login, refresh token, getMe
 │   │   ├── shiftService.js        # Shift rules, CRUD, approval workflow
 │   │   ├── payrollService.js      # Monthly payroll aggregation (upsert)
@@ -101,7 +101,7 @@ coffee-attendance/
 │   ├── validations/validators.js  # Input validation rules
 │   └── server.js
 │
-└── 📁 client/                     # React + Vite SPA
+└── client/                        # React + Vite SPA
     └── src/
         ├── api/axiosConfig.js     # JWT attach · auto-refresh interceptor
         ├── app/
@@ -121,7 +121,7 @@ coffee-attendance/
 
 ---
 
-## ⚙️ Cài đặt & Chạy local
+## Cài đặt & Chạy local
 
 ### Yêu cầu
 - Node.js `≥ 18`
@@ -163,8 +163,8 @@ CLIENT_URL=http://localhost:5173
 
 ```bash
 npm run dev
-# ✅ Output: 🚀 Server running on port 5000
-#           ✅ MongoDB connected: cluster0.xxxxx.mongodb.net
+#  Output:  Server running on port 5000
+#            MongoDB connected: cluster0.xxxxx.mongodb.net
 ```
 
 ### Bước 3 — Cấu hình Frontend
@@ -173,7 +173,7 @@ npm run dev
 cd ../client
 npm install
 npm run dev
-# ✅ Output: ➜  Local: http://localhost:5173/
+#  Output: ➜  Local: http://localhost:5173/
 ```
 
 ### Bước 4 — Tạo tài khoản Admin đầu tiên
@@ -194,7 +194,7 @@ curl -X POST http://localhost:5000/api/users \
 
 ---
 
-## 🔐 Hệ thống phân quyền
+## Hệ thống phân quyền
 
 | Quyền | Employee | Manager | Admin |
 |-------|:--------:|:-------:|:-----:|
@@ -214,15 +214,15 @@ curl -X POST http://localhost:5000/api/users \
 
 **Response format:**
 ```json
-// ✅ Success
+//  Success
 { "success": true, "data": "..." }
 
-// ❌ Error
+//  Error
 { "success": false, "message": "Mô tả lỗi", "errors": [] }
 ```
 
 <details>
-<summary><b>🔐 Auth Endpoints</b></summary>
+<summary><b> Auth Endpoints</b></summary>
 
 #### `POST /auth/login`
 ```json
@@ -247,18 +247,18 @@ curl -X POST http://localhost:5000/api/users \
 { "success": true, "accessToken": "eyJ..." }
 ```
 
-#### `GET /auth/me` 🔒
+#### `GET /auth/me` 
 Trả về thông tin user đang đăng nhập.
 
 </details>
 
 <details>
-<summary><b>📅 Shift Endpoints</b></summary>
+<summary><b> Shift Endpoints</b></summary>
 
-#### `GET /shifts/my?month=7&year=2026` 🔒 *(all roles)*
+#### `GET /shifts/my?month=7&year=2026`  *(all roles)*
 Lấy ca làm của bản thân theo tháng.
 
-#### `POST /shifts` 🔒 *(all roles)*
+#### `POST /shifts`  *(all roles)*
 ```json
 // Request
 { "date": "2026-07-25", "shiftType": "morning", "note": "Ghi chú" }
@@ -281,13 +281,13 @@ Lấy ca làm của bản thân theo tháng.
 - `400` — Ngày quá khứ / Quá 7 ngày tới
 - `409` — Đã có ca làm ngày này
 
-#### `DELETE /shifts/:id` 🔒 *(employee: chỉ ca pending của mình)*
+#### `DELETE /shifts/:id`  *(employee: chỉ ca pending của mình)*
 
-#### `GET /shifts/all?month=7&year=2026&status=pending` 🔒 *(manager, admin)*
+#### `GET /shifts/all?month=7&year=2026&status=pending`  *(manager, admin)*
 
-#### `PATCH /shifts/:id/approve` 🔒 *(manager, admin)*
+#### `PATCH /shifts/:id/approve`  *(manager, admin)*
 
-#### `PATCH /shifts/:id/reject` 🔒 *(manager, admin)*
+#### `PATCH /shifts/:id/reject`  *(manager, admin)*
 ```json
 { "note": "Lý do từ chối" }
 ```
@@ -295,13 +295,13 @@ Lấy ca làm của bản thân theo tháng.
 </details>
 
 <details>
-<summary><b>💰 Payroll Endpoints</b></summary>
+<summary><b> Payroll Endpoints</b></summary>
 
-#### `GET /payroll/month?month=7&year=2026` 🔒
+#### `GET /payroll/month?month=7&year=2026` 
 - **Employee** → payslip cá nhân
 - **Manager/Admin** → tất cả payrolls
 
-#### `POST /payroll/generate` 🔒 *(manager, admin)*
+#### `POST /payroll/generate`  *(manager, admin)*
 **Idempotent** — an toàn khi chạy lại nhiều lần (upsert).
 ```json
 { "month": 7, "year": 2026 }
@@ -310,11 +310,11 @@ Lấy ca làm của bản thân theo tháng.
 </details>
 
 <details>
-<summary><b>👥 User Endpoints</b></summary>
+<summary><b> User Endpoints</b></summary>
 
-#### `GET /users` 🔒 *(admin)*
+#### `GET /users`  *(admin)*
 
-#### `POST /users` 🔒 *(admin)*
+#### `POST /users`  *(admin)*
 ```json
 {
   "name": "Trần Thị B",
@@ -325,18 +325,18 @@ Lấy ca làm của bản thân theo tháng.
 }
 ```
 
-#### `PATCH /users/:id` 🔒 *(admin)*
+#### `PATCH /users/:id`  *(admin)*
 ```json
 { "role": "manager", "isActive": true }
 ```
 
-#### `GET /users/dashboard` 🔒 *(manager, admin)*
+#### `GET /users/dashboard`  *(manager, admin)*
 
 </details>
 
 ---
 
-## 💰 Bảng lương tham chiếu
+##  Bảng lương tham chiếu
 
 | Vị trí | Ca sáng (6–12h) | Ca chiều (12–17h) | Ca tối (17–22h) |
 |--------|:-----------:|:------------:|:-----------:|
@@ -344,11 +344,11 @@ Lấy ca làm của bản thân theo tháng.
 | Thu ngân | 6h × 25.000₫ = **150.000₫** | 5h × 23.000₫ = **115.000₫** | 5h × 24.000₫ = **120.000₫** |
 | Pha chế | 6h × 30.000₫ = **180.000₫** | 5h × 28.000₫ = **140.000₫** | 5h × 29.000₫ = **145.000₫** |
 
-> 💡 Lương được **snapshot tại thời điểm tạo ca** — thay đổi bảng giá sau không ảnh hưởng ca cũ.
+>  Lương được **snapshot tại thời điểm tạo ca** — thay đổi bảng giá sau không ảnh hưởng ca cũ.
 
 ---
 
-## 🧪 Test Cases
+##  Test Cases
 
 <details>
 <summary>Xem danh sách test cases</summary>
@@ -372,7 +372,7 @@ Lấy ca làm của bản thân theo tháng.
 
 ---
 
-## 🚀 Deploy lên Production
+##  Deploy lên Production
 
 <details>
 <summary><b>Backend → Render.com</b></summary>
@@ -414,7 +414,7 @@ baseURL: import.meta.env.VITE_API_URL || '/api'
 
 ---
 
-## 🗺️ Roadmap
+##  Roadmap
 
 - [ ] **v1.1** — Xuất PDF phiếu lương (`@react-pdf/renderer`)
 - [ ] **v1.2** — Thông báo real-time khi ca được duyệt (Socket.io)
@@ -426,7 +426,7 @@ baseURL: import.meta.env.VITE_API_URL || '/api'
 
 ---
 
-## 🔧 VSCode Extensions khuyến nghị
+##  VSCode Extensions khuyến nghị
 
 | Extension | Mục đích |
 |-----------|----------|
@@ -439,13 +439,13 @@ baseURL: import.meta.env.VITE_API_URL || '/api'
 
 ---
 
-## 🤝 Đóng góp
+##  Đóng góp
 
 Mọi contribution đều được hoan nghênh! Vui lòng đọc [CONTRIBUTING.md](CONTRIBUTING.md) trước khi mở Pull Request.
 
 ---
 
-## 📄 License
+##  License
 
 Dự án được cấp phép theo [MIT License](LICENSE).
 
@@ -453,7 +453,7 @@ Dự án được cấp phép theo [MIT License](LICENSE).
 
 <div align="center">
 
-Made with ❤️ for Vietnamese coffee shop owners
+Made with  for Vietnamese coffee shop owners
 
 **[⬆ Về đầu trang](#-caféshift)**
 
